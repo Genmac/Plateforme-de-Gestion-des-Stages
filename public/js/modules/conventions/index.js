@@ -1,37 +1,24 @@
-import { manifest } from './manifest.js';
 import { session } from '../../core/session.js';
 import { afficherListe } from './liste.js';
 import { afficherFormulaire } from './formulaire.js';
 import { afficherFiche } from './fiche.js';
 
 /*
- * Routes du module C :
+ * Appelé par le routeur du socle (public/index.html) avec le conteneur #app-content.
+ * Sous-routes lues dans le hash :
  *   #conventions                liste (selon le rôle)
  *   #conventions/nouvelle       formulaire en étapes (création)
  *   #conventions/<id>           fiche : statut, informations, historique
  *   #conventions/<id>/modifier  reprise d'un brouillon ou d'une convention à corriger
  */
-
-async function rendre() {
-  const [racine, a, b] = location.hash.slice(1).split('/');
-  if (`#${racine}` !== manifest.route) return; // une autre route : pas notre module
-
-  const zone = document.getElementById('app-content');
-  if (!zone) return;
-  zone.classList.remove('max-w-4xl');
-  zone.classList.add('max-w-6xl');
-
+export async function monter(conteneur) {
+  const [, a, b] = location.hash.slice(1).split('/');
   const role = session.getCurrentRole();
-  if (!manifest.roles.includes(role)) {
-    zone.innerHTML = `<div class="bg-white p-6 rounded-xl border border-slate-200 text-sm text-slate-600">
-      Ce module n'est pas accessible avec votre rôle.</div>`;
-    return;
-  }
 
-  // Zone neuve à chaque rendu : si l'utilisateur navigue pendant un chargement,
+  // Zone neuve à chaque affichage : si l'utilisateur navigue pendant un chargement,
   // l'ancienne zone n'est plus dans la page (isConnected = false) et ses réponses sont ignorées.
-  zone.innerHTML = '<div id="module-vue"></div>';
-  const vue = zone.querySelector('#module-vue');
+  const vue = document.createElement('div');
+  conteneur.replaceChildren(vue);
 
   try {
     if (a === 'nouvelle') await afficherFormulaire(vue, role, null);
@@ -46,11 +33,3 @@ async function rendre() {
     }
   }
 }
-
-window.addEventListener('hashchange', rendre);
-
-// Changement de compte DEV_AUTH : on réaffiche avec le nouveau rôle
-const selecteurCompte = document.getElementById('dev-user-select');
-if (selecteurCompte) selecteurCompte.addEventListener('change', () => setTimeout(rendre, 0));
-
-rendre();
