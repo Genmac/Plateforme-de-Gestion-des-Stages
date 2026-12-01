@@ -145,7 +145,8 @@ En attente de test...</pre
 
         async function afficherRoute() {
           const hash = location.hash || "#accueil";
-          const mod = modulesManifest.find((m) => m.route === hash);
+          // split("/")[0] : gère les sous-routes (#conventions/12, #entreprises/candidatures...)
+          const mod = modulesManifest.find((m) => m.route === hash.split("/")[0]);
 
           if (
             !mod ||
@@ -218,8 +219,5 @@ En attente de test...</pre
           });
       }
     </script>
-
-    <!-- Module B : Entreprises & Candidatures -->
-    <script type="module" src="./js/modules/entreprises/index.js"></script>
   </body>
 </html>
